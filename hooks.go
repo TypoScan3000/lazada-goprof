@@ -16,7 +16,7 @@ var (
 	ourCurrentProfile  *prof
 	ourWrittenProfiles []prof = make([]prof, 0)
 	// any changes to profiling state (start, stop) and corresponding changes to profiles directory variable
-	// should be done with this mutex hold
+	// should be done with this mutex held
 	ourProfilingStateGuard = &sync.RWMutex{}
 	// at the time it's possible to have only one goroutine waiting for stopping profiling by timeout
 	// we use the channel for stopping that goroutine and cancelling autostopping
@@ -27,7 +27,7 @@ type prof struct {
 	Prof     profName      `json:"prof_name"` // which profile is this related to
 	Dir      string        `json:"dir"`       // directory where profiles will be placed
 	Start    time.Time     `json:"start"`     // profile start time
-	Duration time.Duration `json:"duration"`  // how long did profile writing lasted, zero if profile is one-off
+	Duration time.Duration `json:"duration"`  // how long did profile writing last, zero if profile is one-off
 }
 
 type profName string
@@ -53,7 +53,7 @@ func (p profName) OneOff() bool {
 }
 
 const (
-	defautMaxProfilingDuration = 5 * time.Minute // max duration for profiling process. When this duration exceeds we stop profiling automatically
+	defautMaxProfilingDuration = 5 * time.Minute // max duration for profiling process. When this duration is exceeded we stop profiling automatically
 	// following constants define names of files inside profiles directory
 	traceFileName      = "trace"
 	cpuProfileFileName = "cpu-profile"
@@ -144,7 +144,7 @@ func doStartProfiling(profile profName, maxProfilingDuration time.Duration,
 		case <-time.After(maxProfilingDuration):
 			ourProfilingStateGuard.Lock()
 			defer ourProfilingStateGuard.Unlock()
-			// this meaningless assignment makes gohint happy
+			// this meaningless assignment makes golint happy
 			_ = doStopProfiling(dumpProfile, stopWritingTrace, stopCPUProfiling)
 		case <-cancelAutostop:
 			return
